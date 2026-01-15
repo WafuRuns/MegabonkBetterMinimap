@@ -264,9 +264,13 @@ public class Plugin : BasePlugin
             };
             Statistics.AddInteractable(__instance.GetType().Name, rarity);
 
-            if (__instance.chestType == EChest.Free)
+            if (__instance.chestType == EChest.Normal)
             {
-                ChangeMinimapIcon(__instance.icon, "ChestFree");
+                ChangeMinimapIcon(__instance.icon, "Chest", null, true);
+            }
+            else if (__instance.chestType == EChest.Free)
+            {
+                ChangeMinimapIcon(__instance.icon, "ChestFree", null, true);
             }
         }
     }
@@ -414,6 +418,7 @@ public class Plugin : BasePlugin
         static void Postfix(BaseInteractable __instance)
         {
             string typeName = __instance.GetIl2CppType().Name;
+
             if (typeName == "InteractableShrineCursed")
             {
                 InteractableShrineCursed shrine =
@@ -445,6 +450,38 @@ public class Plugin : BasePlugin
                     ChangeMinimapIcon(shrine.minimapIcon.transform, "Moai");
                 }
                 return;
+            }
+            if (typeName == "InteractableShrineGreed")
+            {
+                InteractableShrineGreed shrine = __instance.GetComponent<InteractableShrineGreed>();
+                if (shrine != null)
+                {
+                    ChangeMinimapIcon(shrine.minimapIcon.transform, "Greed");
+                }
+                return;
+            }
+            if (typeName == "InteractableBossSpawner")
+            {
+                InteractableBossSpawner shrine = __instance.GetComponent<InteractableBossSpawner>();
+                if (shrine != null)
+                {
+                    ChangeMinimapIcon(shrine.minimapIcon.transform, "BossSpawner");
+                }
+                return;
+            }
+
+            if (typeName != "InteractableMicrowave" &&
+                typeName != "InteractableChest" &&
+                typeName != "ChargeShrine" &&
+                typeName != "InteractablePot" &&
+                typeName != "InteractableShadyGuy" &&
+                typeName != "InteractableShrineChallenge" &&
+                typeName != "InteractablePortal" &&
+                typeName != "InteractablePortalFinal" &&
+                typeName != "InteractableShrineBalance" &&
+                typeName != "InteractableCharacterFight")
+            {
+                Log.LogWarning($"Unknown BaseInteractable of type {typeName} Start.");
             }
         }
     }
@@ -499,7 +536,8 @@ public class Plugin : BasePlugin
     public static void ChangeMinimapIcon(
         Transform icon,
         string iconName,
-        EItemRarity? rarity = null
+        EItemRarity? rarity = null,
+        bool flipY = false
     )
     {
         MeshRenderer meshRenderer = icon.GetComponent<MeshRenderer>();
@@ -508,6 +546,13 @@ public class Plugin : BasePlugin
             return;
 
         meshRenderer.transform.localScale *= 1.3f;
+
+        if (flipY)
+        {
+            Vector3 scale = meshRenderer.transform.localScale;
+            scale.y *= -1;
+            meshRenderer.transform.localScale = scale;
+        }
 
         Texture2D tex = TextureManager.Load(iconName);
 
