@@ -485,3 +485,4 @@ $RECYCLE.BIN/
 .vscode
 thunderstore_release
 .config
+/ProjectSettings.custom.props
